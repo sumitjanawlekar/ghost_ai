@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Share dialog
+- Base canvas complete
 
 ## Current Goal
 
-- Feature `09-share-dialog` is complete; ready for the next planned feature.
+- Feature `11-base-canvas` is complete; ready for custom nodes/edges and canvas controls.
 
 ## Completed
 
@@ -77,6 +77,18 @@ Update this file whenever the current phase, active feature, or implementation s
   - Collaborators stored by email only (no local user table); `lib/clerk-users.ts` enriches name/avatar via Clerk Backend API, falling back to email
   - Owners: invite by email, remove, copy project link with temporary `Copied!` feedback
   - Collaborators: read-only collaborator list (no invite/remove/copy controls)
+- Feature: `10-liveblocks-setup`
+  - `liveblocks.config.ts` — Presence (`cursor`, `isThinking`) and UserMeta (`id`, `name`, `avatar`, `color`)
+  - `lib/liveblocks.ts` — cached `@liveblocks/node` client via `getLiveblocks()` (lazy, requires `LIVEBLOCKS_SECRET_KEY`)
+  - `lib/cursor-color.ts` — deterministic user ID → fixed palette color
+  - `POST /api/liveblocks-auth` — Clerk auth, `requireProjectMember`, `getOrCreateRoom`, access-token session with name/avatar/color; `403` when forbidden
+  - Installed `@liveblocks/node`
+- Feature: `11-base-canvas`
+  - `types/canvas.ts` — `CanvasNodeData` (label/color/shape), `canvasNode` / `canvasEdge` types, `NODE_COLORS`, `NODE_SHAPES`
+  - `components/canvas/canvas-room.tsx` — client wrapper with `LiveblocksProvider` (`/api/liveblocks-auth`), `RoomProvider` (initial presence `cursor: null`), `ClientSideSuspense`, and connection error fallback
+  - `components/canvas/flow-canvas.tsx` — React Flow via `useLiveblocksFlow` (suspense, empty nodes/edges), loose connections, `fitView`, `MiniMap`, dot `Background`
+  - Workspace page stays a server component; `EditorShell` renders `CanvasRoom` in place of the canvas placeholder
+  - Installed `react-error-boundary`
 
 ## In Progress
 
@@ -84,7 +96,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- Not specified. Next feature spec has not been added.
+- Custom node/edge rendering and canvas controls.
 
 ## Open Questions
 
@@ -103,10 +115,12 @@ Update this file whenever the current phase, active feature, or implementation s
 - Workspace access helpers live in `lib/project-access.ts` outside the page component
 - Collaborator invite/remove are owner-only at the API layer; listing requires project membership
 - Collaborator profile enrichment uses Clerk Backend API by email; missing Clerk users show email only
+- Liveblocks auth uses access tokens (`prepareSession`); room access is granted only after DB membership check; rooms are created on demand with private `defaultAccesses`
 
 ## Session Notes
 
-- Spec: `context/feature-specs/09-share-dialog.md`
-- Verified: `npm run build` passes; `/api/projects/[projectId]/collaborators` route registered
-- Share dialog wired from workspace navbar; AI sidebar remains a placeholder
+- Spec: `context/feature-specs/11-base-canvas.md`
+- Verified: `npm run build` passes
+- No controls, custom node/edge UI, persistence, or AI behavior in this unit
+- Canvas foundation only — empty synced graph ready for later node types
 

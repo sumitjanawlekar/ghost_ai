@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 
+import { CanvasRoom } from "@/components/canvas/canvas-room";
 import { AiSidebar } from "@/components/editor/ai-sidebar";
 import { EditorNavbar } from "@/components/editor/editor-navbar";
 import { ProjectDialogs } from "@/components/editor/project-dialogs";
@@ -56,13 +57,11 @@ export function EditorShell({
           onDelete={actions.openDelete}
         />
 
-        <main className="flex h-full w-full items-center justify-center bg-base px-4">
-          {isWorkspace ? (
-            <p className="text-sm text-copy-muted">
-              Canvas workspace — design surface coming soon
-            </p>
+        <main className="h-full w-full bg-base">
+          {isWorkspace && activeRoomId ? (
+            <CanvasRoom roomId={activeRoomId} />
           ) : (
-            <div className="flex flex-col items-center gap-4 text-center">
+            <div className="flex h-full w-full flex-col items-center justify-center gap-4 px-4 text-center">
               <div className="flex flex-col gap-1">
                 <h1 className="text-xl font-medium text-copy-primary">
                   Create a project or open an existing one

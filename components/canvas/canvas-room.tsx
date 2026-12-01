@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import {
   ClientSideSuspense,
   LiveblocksProvider,
   RoomProvider,
+  useErrorListener,
 } from "@liveblocks/react/suspense";
 import { ErrorBoundary } from "react-error-boundary";
 
@@ -36,6 +38,28 @@ function CanvasError() {
   );
 }
 
+function CanvasRoomContent() {
+  const [hasConnectionError, setHasConnectionError] = useState(false);
+
+  useErrorListener((error) => {
+    if (error.context.type === "ROOM_CONNECTION_ERROR") {
+      setHasConnectionError(true);
+    }
+  });
+
+  if (hasConnectionError) {
+    return <CanvasError />;
+  }
+
+  return (
+    <ErrorBoundary fallback={<CanvasError />}>
+      <ClientSideSuspense fallback={<CanvasLoading />}>
+        <FlowCanvas />
+      </ClientSideSuspense>
+    </ErrorBoundary>
+  );
+}
+
 export function CanvasRoom({ roomId }: CanvasRoomProps) {
   return (
     <LiveblocksProvider authEndpoint="/api/liveblocks-auth">
@@ -43,11 +67,7 @@ export function CanvasRoom({ roomId }: CanvasRoomProps) {
         id={roomId}
         initialPresence={{ cursor: null, isThinking: false }}
       >
-        <ErrorBoundary fallback={<CanvasError />}>
-          <ClientSideSuspense fallback={<CanvasLoading />}>
-            <FlowCanvas />
-          </ClientSideSuspense>
-        </ErrorBoundary>
+        <CanvasRoomContent />
       </RoomProvider>
     </LiveblocksProvider>
   );

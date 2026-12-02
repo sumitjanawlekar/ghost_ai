@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Base canvas complete
+- Shape panel complete
 
 ## Current Goal
 
-- Feature `11-base-canvas` is complete; ready for custom nodes/edges and canvas controls.
+- Feature `12-shape-panel` is complete; ready for shape-specific visuals and canvas controls.
 
 ## Completed
 
@@ -89,6 +89,13 @@ Update this file whenever the current phase, active feature, or implementation s
   - `components/canvas/flow-canvas.tsx` — React Flow via `useLiveblocksFlow` (suspense, empty nodes/edges), loose connections, `fitView`, `MiniMap`, dot `Background`
   - Workspace page stays a server component; `EditorShell` renders `CanvasRoom` in place of the canvas placeholder
   - Installed `react-error-boundary`
+- Feature: `12-shape-panel`
+  - `components/canvas/shape-panel.tsx` — floating bottom-center pill toolbar; draggable icons for all 6 shapes
+  - Drag payload (`SHAPE_DRAG_MIME`) includes shape name and default size (`DEFAULT_SHAPE_SIZES`)
+  - `flow-canvas.tsx` — canvas wrapper `dragover`/`drop`; screen→flow position; creates `canvasNode` via `onNodesChange` add
+  - New nodes: empty label, `DEFAULT_NODE_COLOR`, dragged shape, ID `{shape}-{timestamp}-{counter}`
+  - `components/canvas/canvas-node.tsx` — basic bordered rectangle with centered label (all shapes for now)
+  - `types/canvas.ts` — `DEFAULT_SHAPE_SIZES`, `ShapeDragPayload`, `getNodeTextColor`
 
 ## In Progress
 
@@ -96,7 +103,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- Custom node/edge rendering and canvas controls.
+- Shape-specific node visuals and canvas controls.
 
 ## Open Questions
 
@@ -119,8 +126,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Session Notes
 
-- Spec: `context/feature-specs/11-base-canvas.md`
+- Spec: `context/feature-specs/12-shape-panel.md`
 - Verified: `npm run build` passes
-- No controls, custom node/edge UI, persistence, or AI behavior in this unit
-- Canvas foundation only — empty synced graph ready for later node types
+- Shape-specific visuals deferred; all shapes render as bordered rectangles
 

@@ -1,5 +1,6 @@
 "use client";
 
+import type { DragEvent } from "react";
 import { useLiveblocksFlow } from "@liveblocks/react-flow";
 import {
   Background,
@@ -7,14 +8,60 @@ import {
   ConnectionMode,
   MiniMap,
   ReactFlow,
+  ReactFlowProvider,
+  useReactFlow,
+  type NodeTypes,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import "@liveblocks/react-ui/styles.css";
 import "@liveblocks/react-flow/styles.css";
 
-import type { CanvasEdge, CanvasNode } from "@/types/canvas";
+import { CanvasNodeView } from "@/components/canvas/canvas-node";
+import { ShapePanel } from "@/components/canvas/shape-panel";
+import {
+  DEFAULT_NODE_COLOR,
+  NODE_SHAPES,
+  SHAPE_DRAG_MIME,
+  type CanvasEdge,
+  type CanvasNode,
+  type NodeShape,
+  type ShapeDragPayload,
+} from "@/types/canvas";
 
-export function FlowCanvas() {
+const nodeTypes: NodeTypes = {
+  canvasNode: CanvasNodeView,
+};
+
+let nodeIdCounter = 0;
+
+function createNodeId(shape: NodeShape): string {
+  nodeIdCounter += 1;
+  return `${shape}-${Date.now()}-${nodeIdCounter}`;
+}
+
+function parseShapeDragPayload(raw: string): ShapeDragPayload | null {
+  try {
+    const parsed = JSON.parse(raw) as Partial<ShapeDragPayload>;
+    if (
+      typeof parsed.shape !== "string" ||
+      !NODE_SHAPES.includes(parsed.shape as NodeShape) ||
+      typeof parsed.width !== "number" ||
+      typeof parsed.height !== "number"
+    ) {
+      return null;
+    }
+
+    return {
+      shape: parsed.shape as NodeShape,
+      width: parsed.width,
+      height: parsed.height,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function FlowCanvasInner() {
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, onDelete } =
     useLiveblocksFlow<CanvasNode, CanvasEdge>({
       suspense: true,
@@ -22,8 +69,54 @@ export function FlowCanvas() {
       edges: { initial: [] },
     });
 
+  const { screenToFlowPosition } = useReactFlow();
+
+  function onDragOver(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+  }
+
+  function onDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+
+    const raw = event.dataTransfer.getData(SHAPE_DRAG_MIME);
+    const payload = parseShapeDragPayload(raw);
+    if (!payload) {
+      return;
+    }
+
+    const position = screenToFlowPosition({
+      x: event.clientX,
+      y: event.clientY,
+    });
+
+    const newNode: CanvasNode = {
+      id: createNodeId(payload.shape),
+      type: "canvasNode",
+      position: {
+        x: position.x - payload.width / 2,
+        y: position.y - payload.height / 2,
+      },
+      style: {
+        width: payload.width,
+        height: payload.height,
+      },
+      data: {
+        label: "",
+        color: DEFAULT_NODE_COLOR.fill,
+        shape: payload.shape,
+      },
+    };
+
+    onNodesChange([{ type: "add", item: newNode }]);
+  }
+
   return (
-    <div className="h-full w-full">
+    <div
+      className="relative h-full w-full"
+      onDragOver={onDragOver}
+      onDrop={onDrop}
+    >
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -31,6 +124,7 @@ export function FlowCanvas() {
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         onDelete={onDelete}
+        nodeTypes={nodeTypes}
         connectionMode={ConnectionMode.Loose}
         fitView
         proOptions={{ hideAttribution: true }}
@@ -49,6 +143,15 @@ export function FlowCanvas() {
           nodeColor="var(--bg-subtle)"
         />
       </ReactFlow>
+      <ShapePanel />
     </div>
+  );
+}
+
+export function FlowCanvas() {
+  return (
+    <ReactFlowProvider>
+      <FlowCanvasInner />
+    </ReactFlowProvider>
   );
 }

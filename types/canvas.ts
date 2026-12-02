@@ -28,6 +28,27 @@ export const DEFAULT_NODE_SHAPE: NodeShape = "rectangle";
 
 export const DEFAULT_EDGE_COLOR = "#f8fafc";
 
+/** Default pixel sizes used when dragging shapes onto the canvas. */
+export const DEFAULT_SHAPE_SIZES: Record<
+  NodeShape,
+  { width: number; height: number }
+> = {
+  rectangle: { width: 180, height: 100 },
+  diamond: { width: 160, height: 160 },
+  circle: { width: 120, height: 120 },
+  pill: { width: 180, height: 80 },
+  cylinder: { width: 140, height: 120 },
+  hexagon: { width: 140, height: 140 },
+};
+
+export const SHAPE_DRAG_MIME = "application/ghost-ai-shape";
+
+export interface ShapeDragPayload {
+  shape: NodeShape;
+  width: number;
+  height: number;
+}
+
 export interface CanvasNodeData extends Record<string, unknown> {
   label: string;
   color: string;
@@ -37,3 +58,8 @@ export interface CanvasNodeData extends Record<string, unknown> {
 export type CanvasNode = Node<CanvasNodeData, "canvasNode">;
 
 export type CanvasEdge = Edge<Record<string, unknown>, "canvasEdge">;
+
+export function getNodeTextColor(fill: string): string {
+  const match = NODE_COLORS.find((color) => color.fill === fill);
+  return match?.text ?? DEFAULT_NODE_COLOR.text;
+}

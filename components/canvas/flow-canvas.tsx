@@ -46,7 +46,11 @@ function parseShapeDragPayload(raw: string): ShapeDragPayload | null {
       typeof parsed.shape !== "string" ||
       !NODE_SHAPES.includes(parsed.shape as NodeShape) ||
       typeof parsed.width !== "number" ||
-      typeof parsed.height !== "number"
+      !Number.isFinite(parsed.width) ||
+      parsed.width <= 0 ||
+      typeof parsed.height !== "number" ||
+      !Number.isFinite(parsed.height) ||
+      parsed.height <= 0
     ) {
       return null;
     }

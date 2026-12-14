@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Shape panel complete
+- Node shape visuals complete
 
 ## Current Goal
 
-- Feature `12-shape-panel` is complete; ready for shape-specific visuals and canvas controls.
+- Feature `13-node-shape` is complete; node label double-click editing added; ready for remaining canvas controls (resize, handles).
 
 ## Completed
 
@@ -96,6 +96,16 @@ Update this file whenever the current phase, active feature, or implementation s
   - New nodes: empty label, `DEFAULT_NODE_COLOR`, dragged shape, ID `{shape}-{timestamp}-{counter}`
   - `components/canvas/canvas-node.tsx` — basic bordered rectangle with centered label (all shapes for now)
   - `types/canvas.ts` — `DEFAULT_SHAPE_SIZES`, `ShapeDragPayload`, `getNodeTextColor`
+- Feature: `13-node-shape`
+  - `components/canvas/node-shape-visual.tsx` — shared shape renderer for nodes and drag preview
+  - CSS shapes: rectangle (`rounded-xl`), pill/circle (`rounded-full`); subtle border at rest, brighter when selected
+  - SVG shapes: diamond, hexagon, cylinder; `preserveAspectRatio="none"` + `vectorEffect="non-scaling-stroke"` so fill scales with node size
+  - `canvas-node.tsx` — uses `NodeShapeVisual` with shape/color/selected from collaborative node data
+  - `shape-panel.tsx` — cursor-attached ghost preview at default drop size; native drag image cleared; preview cleared on drop/cancel
+  - `canvas-node.tsx` — double-click to add/edit label; commits via `updateNodeData` (Liveblocks replace sync); Enter saves, Escape cancels
+  - Label input double-clicks no longer reset the in-progress draft; node double-click still starts editing
+  - Unchanged label blur compares against the label captured at edit start and skips the write
+  - Shape drag preview size and centering scale with the current canvas zoom
 
 ## In Progress
 
@@ -103,7 +113,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- Shape-specific node visuals and canvas controls.
+- Canvas controls (connection handles, resize).
 
 ## Open Questions
 
@@ -126,7 +136,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Session Notes
 
-- Spec: `context/feature-specs/12-shape-panel.md`
+- Spec: `context/feature-specs/13-node-shape.md`
 - Verified: `npm run build` passes
-- Shape-specific visuals deferred; all shapes render as bordered rectangles
+- Drag/drop creation logic unchanged; preview-only addition on shape panel drag
 

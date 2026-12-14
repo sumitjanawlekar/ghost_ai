@@ -72,6 +72,9 @@ export function CanvasNodeView({
 
   function onDoubleClick(event: MouseEvent<HTMLDivElement>) {
     event.stopPropagation();
+    if (editing) {
+      return;
+    }
     setDraft(data.label);
     setEditing(true);
   }
@@ -116,6 +119,7 @@ export function CanvasNodeView({
           onKeyDown={onInputKeyDown}
           onClick={(event) => event.stopPropagation()}
           onMouseDown={(event) => event.stopPropagation()}
+          onDoubleClick={(event) => event.stopPropagation()}
         />
       ) : null}
     </div>

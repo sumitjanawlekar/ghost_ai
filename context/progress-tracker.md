@@ -8,7 +8,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Goal
 
-- Feature `13-node-shape` is complete; ready for canvas controls (resize, labels, handles).
+- Feature `13-node-shape` is complete; node label double-click editing added; ready for remaining canvas controls (resize, handles).
 
 ## Completed
 
@@ -102,6 +102,7 @@ Update this file whenever the current phase, active feature, or implementation s
   - SVG shapes: diamond, hexagon, cylinder; `preserveAspectRatio="none"` + `vectorEffect="non-scaling-stroke"` so fill scales with node size
   - `canvas-node.tsx` — uses `NodeShapeVisual` with shape/color/selected from collaborative node data
   - `shape-panel.tsx` — cursor-attached ghost preview at default drop size; native drag image cleared; preview cleared on drop/cancel
+  - `canvas-node.tsx` — double-click to add/edit label; commits via `updateNodeData` (Liveblocks replace sync); Enter saves, Escape cancels
 
 ## In Progress
 
@@ -109,7 +110,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- Canvas controls (connection handles, resize, label editing).
+- Canvas controls (connection handles, resize).
 
 ## Open Questions
 

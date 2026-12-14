@@ -104,6 +104,8 @@ Update this file whenever the current phase, active feature, or implementation s
   - `shape-panel.tsx` — cursor-attached ghost preview at default drop size; native drag image cleared; preview cleared on drop/cancel
   - `canvas-node.tsx` — double-click to add/edit label; commits via `updateNodeData` (Liveblocks replace sync); Enter saves, Escape cancels
   - Label input double-clicks no longer reset the in-progress draft; node double-click still starts editing
+  - Unchanged label blur compares against the label captured at edit start and skips the write
+  - Shape drag preview size and centering scale with the current canvas zoom
 
 ## In Progress
 

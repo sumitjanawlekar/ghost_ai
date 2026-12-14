@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type DragEvent } from "react";
+import { useViewport } from "@xyflow/react";
 import {
   Circle,
   Cylinder,
@@ -53,8 +54,11 @@ function clearNativeDragImage(event: DragEvent<HTMLButtonElement>) {
 }
 
 export function ShapePanel() {
+  const { zoom } = useViewport();
   const [preview, setPreview] = useState<ShapeDragPreview | null>(null);
   const isDragging = preview !== null;
+  const previewWidth = preview ? preview.width * zoom : 0;
+  const previewHeight = preview ? preview.height * zoom : 0;
 
   useEffect(() => {
     if (!isDragging) {
@@ -144,16 +148,16 @@ export function ShapePanel() {
         <div
           className="pointer-events-none fixed z-50 opacity-60"
           style={{
-            left: preview.x - preview.width / 2,
-            top: preview.y - preview.height / 2,
+            left: preview.x - previewWidth / 2,
+            top: preview.y - previewHeight / 2,
           }}
           aria-hidden
         >
           <NodeShapeVisual
             shape={preview.shape}
             color={DEFAULT_NODE_COLOR.fill}
-            width={preview.width}
-            height={preview.height}
+            width={previewWidth}
+            height={previewHeight}
           />
         </div>
       ) : null}

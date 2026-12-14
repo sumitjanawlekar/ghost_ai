@@ -27,6 +27,7 @@ export function CanvasNodeView({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(data.label);
   const inputRef = useRef<HTMLInputElement>(null);
+  const editingStartLabelRef = useRef(data.label);
 
   const defaults = DEFAULT_SHAPE_SIZES[data.shape];
   const nodeWidth = width ?? defaults.width;
@@ -57,7 +58,7 @@ export function CanvasNodeView({
     const nextLabel = draft.trim();
     setEditing(false);
 
-    if (nextLabel === data.label) {
+    if (nextLabel === editingStartLabelRef.current) {
       setDraft(data.label);
       return;
     }
@@ -75,6 +76,7 @@ export function CanvasNodeView({
     if (editing) {
       return;
     }
+    editingStartLabelRef.current = data.label;
     setDraft(data.label);
     setEditing(true);
   }

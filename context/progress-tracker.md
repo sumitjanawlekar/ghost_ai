@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Node shape visuals complete
+- Node editing complete
 
 ## Current Goal
 
-- Feature `13-node-shape` is complete; node label double-click editing added; ready for remaining canvas controls (resize, handles).
+- Feature `14-node-editing` is complete; selected nodes can be resized and labels edited inline on the collaborative canvas.
 
 ## Completed
 
@@ -106,6 +106,13 @@ Update this file whenever the current phase, active feature, or implementation s
   - Label input double-clicks no longer reset the in-progress draft; node double-click still starts editing
   - Unchanged label blur compares against the label captured at edit start and skips the write
   - Shape drag preview size and centering scale with the current canvas zoom
+- Feature: `14-node-editing`
+  - `canvas-node.tsx` — selected nodes show subtle `NodeResizer` handles; minimum size `80×48`
+  - Resize updates flow through React Flow dimension changes and Liveblocks `onNodesChange`
+  - Inline label editing uses a centered textarea overlay; empty labels stay blank
+  - Resize handles keep a small visual size with a larger hit area; edge lines use a wider grab target
+  - Double-click the center/label area to edit; draft stays local until commit via `updateNodeData`
+  - Editing closes on blur (commit) or Escape (cancel); textarea uses `nodrag nopan` so typing does not drag or pan
 
 ## In Progress
 
@@ -113,7 +120,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- Canvas controls (connection handles, resize).
+- Canvas connection handles.
 
 ## Open Questions
 
@@ -136,7 +143,9 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Session Notes
 
-- Spec: `context/feature-specs/13-node-shape.md`
+- Spec: `context/feature-specs/14-node-editing.md`
 - Verified: `npm run build` passes
-- Drag/drop creation logic unchanged; preview-only addition on shape panel drag
+- Shape rendering, shape panel, drag preview, and dropped-node creation left unchanged
+- Resize hit targets enlarged; empty-node label placeholder removed per follow-up
+- Edge grab targets widened further; label drafts stay local until commit so collaborators only see the saved label
 

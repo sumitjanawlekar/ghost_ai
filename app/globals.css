@@ -165,3 +165,40 @@
     @apply font-sans;
   }
 }
+
+/* Larger resize hit targets; the visible handle stays small and subtle. */
+.react-flow__resize-control {
+  z-index: 20;
+}
+
+.react-flow__resize-control.handle {
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 2px;
+  background-color: transparent;
+}
+
+.react-flow__resize-control.handle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  translate: -50% -50%;
+  border-radius: 2px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  pointer-events: none;
+}
+
+.react-flow__resize-control.line.left,
+.react-flow__resize-control.line.right {
+  width: 22px;
+}
+
+.react-flow__resize-control.line.top,
+.react-flow__resize-control.line.bottom {
+  height: 22px;
+}

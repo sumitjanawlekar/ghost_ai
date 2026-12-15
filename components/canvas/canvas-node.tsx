@@ -6,13 +6,16 @@ import {
   useState,
   type KeyboardEvent,
   type MouseEvent,
+  type PointerEvent,
 } from "react";
-import { useReactFlow, type NodeProps } from "@xyflow/react";
+import { NodeResizer, useReactFlow, type NodeProps } from "@xyflow/react";
 
 import { NodeShapeVisual } from "@/components/canvas/node-shape-visual";
 import {
   DEFAULT_SHAPE_SIZES,
   getNodeTextColor,
+  MIN_NODE_HEIGHT,
+  MIN_NODE_WIDTH,
   type CanvasNode,
 } from "@/types/canvas";
 
@@ -26,13 +29,15 @@ export function CanvasNodeView({
   const { updateNodeData } = useReactFlow();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(data.label);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const editingStartLabelRef = useRef(data.label);
+  const cancelledRef = useRef(false);
 
   const defaults = DEFAULT_SHAPE_SIZES[data.shape];
   const nodeWidth = width ?? defaults.width;
   const nodeHeight = height ?? defaults.height;
   const textColor = getNodeTextColor(data.color);
+  const isEmpty = data.label.trim().length === 0;
 
   useEffect(() => {
     if (!editing) {
@@ -45,16 +50,45 @@ export function CanvasNodeView({
       return;
     }
 
-    const input = inputRef.current;
-    if (!input) {
+    const textarea = textareaRef.current;
+    if (!textarea) {
       return;
     }
 
-    input.focus();
-    input.select();
+    textarea.focus();
+    textarea.select();
   }, [editing]);
 
+  function startEditing(event: MouseEvent<HTMLDivElement>) {
+    event.stopPropagation();
+    if (editing) {
+      return;
+    }
+
+    const target = event.target as HTMLElement;
+    if (target.closest(".react-flow__resize-control")) {
+      return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    if (x < 0.18 || x > 0.82 || y < 0.18 || y > 0.82) {
+      return;
+    }
+
+    editingStartLabelRef.current = data.label;
+    cancelledRef.current = false;
+    setDraft(data.label);
+    setEditing(true);
+  }
+
   function commitLabel() {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      return;
+    }
+
     const nextLabel = draft.trim();
     setEditing(false);
 
@@ -67,63 +101,78 @@ export function CanvasNodeView({
   }
 
   function cancelEdit() {
+    cancelledRef.current = true;
     setDraft(data.label);
     setEditing(false);
   }
 
-  function onDoubleClick(event: MouseEvent<HTMLDivElement>) {
-    event.stopPropagation();
-    if (editing) {
-      return;
-    }
-    editingStartLabelRef.current = data.label;
-    setDraft(data.label);
-    setEditing(true);
-  }
-
-  function onInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      commitLabel();
-      return;
-    }
-
+  function onTextareaKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Escape") {
       event.preventDefault();
+      event.stopPropagation();
       cancelEdit();
     }
   }
 
+  function stopCanvasGesture(event: PointerEvent<HTMLTextAreaElement>) {
+    event.stopPropagation();
+  }
+
   return (
     <div
-      className="relative"
+      className="relative h-full w-full"
       style={{ width: nodeWidth, height: nodeHeight }}
-      onDoubleClick={onDoubleClick}
+      onDoubleClick={startEditing}
     >
+      <NodeResizer
+        isVisible={Boolean(selected)}
+        minWidth={MIN_NODE_WIDTH}
+        minHeight={MIN_NODE_HEIGHT}
+        handleStyle={{
+          width: 20,
+          height: 20,
+          border: "none",
+          backgroundColor: "transparent",
+        }}
+        lineStyle={{
+          borderColor: "var(--border-subtle)",
+        }}
+      />
+
       <NodeShapeVisual
         shape={data.shape}
         color={data.color}
         width={nodeWidth}
         height={nodeHeight}
         selected={selected}
-        label={editing ? undefined : data.label || undefined}
+        label={editing || isEmpty ? undefined : data.label}
+        className="h-full w-full"
+        style={{ width: "100%", height: "100%" }}
       />
 
-      {editing ? (
-        <input
-          ref={inputRef}
-          className="nodrag nopan absolute inset-x-3 top-1/2 z-10 h-8 -translate-y-1/2 rounded-md border border-surface-border bg-elevated/95 px-2 text-center text-sm font-medium outline-none"
-          style={{ color: textColor }}
-          value={draft}
-          aria-label="Node label"
-          onChange={(event) => setDraft(event.target.value)}
-          onBlur={commitLabel}
-          onKeyDown={onInputKeyDown}
-          onClick={(event) => event.stopPropagation()}
-          onMouseDown={(event) => event.stopPropagation()}
-          onDoubleClick={(event) => event.stopPropagation()}
-        />
-      ) : null}
+      <div
+        className={`absolute left-1/2 top-1/2 z-10 flex h-[72%] w-[72%] -translate-x-1/2 -translate-y-1/2 items-center justify-center ${
+          editing ? "nodrag nopan" : "pointer-events-none"
+        }`}
+      >
+        {editing ? (
+          <textarea
+            ref={textareaRef}
+            className="nodrag nopan nowheel max-h-full w-full resize-none overflow-hidden bg-transparent text-center text-sm font-medium leading-5 outline-none"
+            style={{ color: textColor }}
+            value={draft}
+            aria-label="Node label"
+            rows={Math.max(1, draft.split("\n").length)}
+            onChange={(event) => setDraft(event.target.value)}
+            onBlur={commitLabel}
+            onKeyDown={onTextareaKeyDown}
+            onPointerDown={stopCanvasGesture}
+            onMouseDown={(event) => event.stopPropagation()}
+            onClick={(event) => event.stopPropagation()}
+            onDoubleClick={(event) => event.stopPropagation()}
+          />
+        ) : null}
+      </div>
     </div>
   );
 }

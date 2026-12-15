@@ -28,6 +28,10 @@ export const DEFAULT_NODE_SHAPE: NodeShape = "rectangle";
 
 export const DEFAULT_EDGE_COLOR = "#f8fafc";
 
+/** Minimum node size enforced by resize handles. */
+export const MIN_NODE_WIDTH = 80;
+export const MIN_NODE_HEIGHT = 48;
+
 /** Default pixel sizes used when dragging shapes onto the canvas. */
 export const DEFAULT_SHAPE_SIZES: Record<
   NodeShape,

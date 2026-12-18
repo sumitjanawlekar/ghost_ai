@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Node editing complete
+- Node color toolbar complete
 
 ## Current Goal
 
-- Feature `14-node-editing` is complete; selected nodes can be resized and labels edited inline on the collaborative canvas.
+- Feature `15-nodes-color-toolbar` is complete; selected nodes show a floating palette toolbar that applies predefined background/text color pairs.
 
 ## Completed
 
@@ -113,6 +113,13 @@ Update this file whenever the current phase, active feature, or implementation s
   - Resize handles keep a small visual size with a larger hit area; edge lines use a wider grab target
   - Double-click the center/label area to edit; draft stays local until commit via `updateNodeData`
   - Editing closes on blur (commit) or Escape (cancel); textarea uses `nodrag nopan` so typing does not drag or pan
+- Feature: `15-nodes-color-toolbar`
+  - Reused the existing `NODE_COLORS` background/text pairs from `types/canvas.ts`
+  - `components/canvas/node-color-toolbar.tsx` — floating toolbar above a selected node with one swatch per color pair
+  - Active swatch shows a ring in the pair’s text color; hover uses a tight glow based on that text color
+  - Toolbar uses `nodrag nopan nowheel` and stops pointer events so swatch clicks do not drag nodes or pan the canvas
+  - Swatch selection writes the fill through `updateNodeData`; text color is derived from the matching pair so the node updates immediately in collaborative state
+  - Toolbar appears only while the node is selected and sits slightly above the node
 
 ## In Progress
 
@@ -143,9 +150,9 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Session Notes
 
-- Spec: `context/feature-specs/14-node-editing.md`
+- Spec: `context/feature-specs/15-nodes-color-toolbar.md`
 - Verified: `npm run build` passes
-- Shape rendering, shape panel, drag preview, and dropped-node creation left unchanged
-- Resize hit targets enlarged; empty-node label placeholder removed per follow-up
-- Edge grab targets widened further; label drafts stay local until commit so collaborators only see the saved label
+- Browser verification of the canvas toolbar was blocked by Clerk sign-in in the automation browser
+- Drag/drop, shape rendering, resize, and label editing left unchanged
+- Color changes stay in Liveblocks node data; text color continues to come from the selected fill pair
 

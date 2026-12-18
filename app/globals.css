@@ -202,3 +202,28 @@
 .react-flow__resize-control.line.bottom {
   height: 22px;
 }
+
+.node-color-swatch {
+  transition:
+    box-shadow 120ms ease,
+    transform 120ms ease;
+}
+
+.node-color-swatch:hover {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--swatch-glow) 75%, transparent),
+    0 0 4px 1px color-mix(in srgb, var(--swatch-glow) 85%, transparent);
+}
+
+.node-color-swatch-active {
+  box-shadow:
+    0 0 0 1px var(--bg-elevated),
+    0 0 0 2.5px var(--swatch-glow);
+}
+
+.node-color-swatch-active:hover {
+  box-shadow:
+    0 0 0 1px var(--bg-elevated),
+    0 0 0 2.5px var(--swatch-glow),
+    0 0 4px 1px color-mix(in srgb, var(--swatch-glow) 85%, transparent);
+}

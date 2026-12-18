@@ -10,6 +10,7 @@ import {
 } from "react";
 import { NodeResizer, useReactFlow, type NodeProps } from "@xyflow/react";
 
+import { NodeColorToolbar } from "@/components/canvas/node-color-toolbar";
 import { NodeShapeVisual } from "@/components/canvas/node-shape-visual";
 import {
   DEFAULT_SHAPE_SIZES,
@@ -118,12 +119,26 @@ export function CanvasNodeView({
     event.stopPropagation();
   }
 
+  function applyColor(fill: string) {
+    if (fill.toLowerCase() === data.color.toLowerCase()) {
+      return;
+    }
+
+    updateNodeData(id, { color: fill });
+  }
+
   return (
     <div
       className="relative h-full w-full"
       style={{ width: nodeWidth, height: nodeHeight }}
       onDoubleClick={startEditing}
     >
+      <NodeColorToolbar
+        selected={Boolean(selected)}
+        color={data.color}
+        onSelect={applyColor}
+      />
+
       <NodeResizer
         isVisible={Boolean(selected)}
         minWidth={MIN_NODE_WIDTH}

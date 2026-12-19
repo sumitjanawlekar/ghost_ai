@@ -227,3 +227,54 @@
     0 0 0 2.5px var(--swatch-glow),
     0 0 4px 1px color-mix(in srgb, var(--swatch-glow) 85%, transparent);
 }
+
+/*
+ * Connection handles sit above resize controls (z-index 20) so mid-side
+ * connection points win over resize lines. Visual size stays small; the
+ * hit target is larger so edges are easy to start.
+ */
+.react-flow__node .canvas-node-handle.react-flow__handle {
+  z-index: 30;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 9999px;
+  background-color: transparent;
+  opacity: 0;
+  pointer-events: all;
+  transition: opacity 120ms ease;
+}
+
+.react-flow__node .canvas-node-handle.react-flow__handle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  border: 1px solid var(--bg-base);
+  pointer-events: none;
+}
+
+.react-flow__node:hover .canvas-node-handle.react-flow__handle,
+.react-flow__node.selected .canvas-node-handle.react-flow__handle,
+.react-flow__node.selectable:focus .canvas-node-handle.react-flow__handle,
+.react-flow.connecting .canvas-node-handle.react-flow__handle,
+.react-flow__node .canvas-node-handle.react-flow__handle-connecting,
+.react-flow__node .canvas-node-handle.react-flow__handle-valid {
+  opacity: 1;
+}
+
+/* Edges stay secondary until hover or selection. */
+.react-flow__edge {
+  opacity: 0.45;
+  transition: opacity 120ms ease;
+}
+
+.react-flow__edge:hover,
+.react-flow__edge.selected {
+  opacity: 1;
+}

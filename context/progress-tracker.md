@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Node color toolbar complete
+- Node edges complete
 
 ## Current Goal
 
-- Feature `15-nodes-color-toolbar` is complete; selected nodes show a floating palette toolbar that applies predefined background/text color pairs.
+- Feature `16-node-edges` is complete; nodes expose hover-revealed connection handles, and edges use a custom smooth-step renderer with arrowheads, wider hit targets, and inline collaborative labels.
 
 ## Completed
 
@@ -120,6 +120,14 @@ Update this file whenever the current phase, active feature, or implementation s
   - Toolbar uses `nodrag nopan nowheel` and stops pointer events so swatch clicks do not drag nodes or pan the canvas
   - Swatch selection writes the fill through `updateNodeData`; text color is derived from the matching pair so the node updates immediately in collaborative state
   - Toolbar appears only while the node is selected and sits slightly above the node
+- Feature: `16-node-edges`
+  - `canvas-node.tsx` — four source handles (top/right/bottom/left); Loose connection mode allows any-to-any links
+  - Handle visuals: small white dots with dark border; hidden by default, fade in on node hover / while connecting
+  - `components/canvas/canvas-edge.tsx` — custom edge using `getSmoothStepPath` + `BaseEdge` with rounded light stroke, arrowhead, and wider `interactionWidth`
+  - Edges dim when idle and brighten on hover/selection (CSS on `.react-flow__edge`)
+  - Double-click opens inline label editing via `EdgeLabelRenderer` at the smooth-step midpoint; input grows with text; Enter/blur save, Escape cancel; `nodrag nopan` prevents canvas drag
+  - `flow-canvas.tsx` — registers `edgeTypes.canvasEdge`, `defaultEdgeOptions` (type, stroke, arrow marker, empty label data), and smooth-step connection line
+  - `types/canvas.ts` — `CanvasEdgeData` with `label` string
 
 ## In Progress
 
@@ -127,7 +135,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- Canvas connection handles.
+- Next feature unit from the feature-spec sequence.
 
 ## Open Questions
 
@@ -150,9 +158,10 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Session Notes
 
-- Spec: `context/feature-specs/15-nodes-color-toolbar.md`
+- Spec: `context/feature-specs/16-node-edges.md`
 - Verified: `npm run build` passes
-- Browser verification of the canvas toolbar was blocked by Clerk sign-in in the automation browser
-- Drag/drop, shape rendering, resize, and label editing left unchanged
-- Color changes stay in Liveblocks node data; text color continues to come from the selected fill pair
+- Scope kept to handles, custom edges, and inline edge labels — node shape rendering and color toolbar unchanged
+- Edge labels live in collaborative edge `data.label` and update via `updateEdgeData`
+- Follow-up: connection handles raised above resize controls (larger hit target, visible when selected) so starting an edge is not blocked by resize
+- Fix: new nodes set explicit `handles` bounds from width/height (and keep them synced on resize) so edges start from the clicked handle without waiting for DOM remeasure
 

@@ -8,17 +8,55 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from "react";
-import { NodeResizer, useReactFlow, type NodeProps } from "@xyflow/react";
+import {
+  Handle,
+  NodeResizer,
+  Position,
+  useReactFlow,
+  type NodeProps,
+} from "@xyflow/react";
 
 import { NodeColorToolbar } from "@/components/canvas/node-color-toolbar";
 import { NodeShapeVisual } from "@/components/canvas/node-shape-visual";
 import {
+  createNodeHandles,
   DEFAULT_SHAPE_SIZES,
   getNodeTextColor,
   MIN_NODE_HEIGHT,
   MIN_NODE_WIDTH,
   type CanvasNode,
 } from "@/types/canvas";
+
+const NODE_HANDLES = [
+  { id: "top", position: Position.Top },
+  { id: "right", position: Position.Right },
+  { id: "bottom", position: Position.Bottom },
+  { id: "left", position: Position.Left },
+] as const;
+
+function handlesMatchSize(
+  handles: CanvasNode["handles"] | undefined,
+  width: number,
+  height: number,
+): boolean {
+  const expected = createNodeHandles(width, height);
+  if (!handles || handles.length !== expected.length) {
+    return false;
+  }
+
+  return expected.every((handle, index) => {
+    const current = handles[index];
+    return (
+      current?.id === handle.id &&
+      current.type === handle.type &&
+      current.position === handle.position &&
+      current.x === handle.x &&
+      current.y === handle.y &&
+      current.width === handle.width &&
+      current.height === handle.height
+    );
+  });
+}
 
 export function CanvasNodeView({
   id,
@@ -27,7 +65,7 @@ export function CanvasNodeView({
   height,
   selected,
 }: NodeProps<CanvasNode>) {
-  const { updateNodeData } = useReactFlow();
+  const { updateNodeData, updateNode, getNode } = useReactFlow<CanvasNode>();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(data.label);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -39,6 +77,19 @@ export function CanvasNodeView({
   const nodeHeight = height ?? defaults.height;
   const textColor = getNodeTextColor(data.color);
   const isEmpty = data.label.trim().length === 0;
+
+  // Keep explicit handle bounds in sync with node size so edges always start
+  // from the clicked handle (DOM measurement alone is unreliable for new nodes).
+  useEffect(() => {
+    const node = getNode(id);
+    if (handlesMatchSize(node?.handles, nodeWidth, nodeHeight)) {
+      return;
+    }
+
+    updateNode(id, {
+      handles: createNodeHandles(nodeWidth, nodeHeight),
+    });
+  }, [id, nodeWidth, nodeHeight, getNode, updateNode]);
 
   useEffect(() => {
     if (!editing) {
@@ -164,6 +215,16 @@ export function CanvasNodeView({
         className="h-full w-full"
         style={{ width: "100%", height: "100%" }}
       />
+
+      {NODE_HANDLES.map((handle) => (
+        <Handle
+          key={handle.id}
+          id={handle.id}
+          type="source"
+          position={handle.position}
+          className="canvas-node-handle"
+        />
+      ))}
 
       <div
         className={`absolute left-1/2 top-1/2 z-10 flex h-[72%] w-[72%] -translate-x-1/2 -translate-y-1/2 items-center justify-center ${

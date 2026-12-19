@@ -5,20 +5,27 @@ import { useLiveblocksFlow } from "@liveblocks/react-flow";
 import {
   Background,
   BackgroundVariant,
+  ConnectionLineType,
   ConnectionMode,
+  MarkerType,
   MiniMap,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
+  type DefaultEdgeOptions,
+  type EdgeTypes,
   type NodeTypes,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import "@liveblocks/react-ui/styles.css";
 import "@liveblocks/react-flow/styles.css";
 
+import { CanvasEdgeView } from "@/components/canvas/canvas-edge";
 import { CanvasNodeView } from "@/components/canvas/canvas-node";
 import { ShapePanel } from "@/components/canvas/shape-panel";
 import {
+  createNodeHandles,
+  DEFAULT_EDGE_COLOR,
   DEFAULT_NODE_COLOR,
   NODE_SHAPES,
   SHAPE_DRAG_MIME,
@@ -30,6 +37,27 @@ import {
 
 const nodeTypes: NodeTypes = {
   canvasNode: CanvasNodeView,
+};
+
+const edgeTypes: EdgeTypes = {
+  canvasEdge: CanvasEdgeView,
+};
+
+const defaultEdgeOptions: DefaultEdgeOptions = {
+  type: "canvasEdge",
+  data: { label: "" },
+  style: {
+    stroke: DEFAULT_EDGE_COLOR,
+    strokeWidth: 1.5,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+  },
+  markerEnd: {
+    type: MarkerType.ArrowClosed,
+    color: DEFAULT_EDGE_COLOR,
+    width: 16,
+    height: 16,
+  },
 };
 
 let nodeIdCounter = 0;
@@ -101,10 +129,13 @@ function FlowCanvasInner() {
         x: position.x - payload.width / 2,
         y: position.y - payload.height / 2,
       },
+      width: payload.width,
+      height: payload.height,
       style: {
         width: payload.width,
         height: payload.height,
       },
+      handles: createNodeHandles(payload.width, payload.height),
       data: {
         label: "",
         color: DEFAULT_NODE_COLOR.fill,
@@ -129,7 +160,11 @@ function FlowCanvasInner() {
         onConnect={onConnect}
         onDelete={onDelete}
         nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
+        defaultEdgeOptions={defaultEdgeOptions}
         connectionMode={ConnectionMode.Loose}
+        connectionLineType={ConnectionLineType.SmoothStep}
+        defaultMarkerColor={DEFAULT_EDGE_COLOR}
         fitView
         proOptions={{ hideAttribution: true }}
       >

@@ -182,15 +182,15 @@ export function CanvasEdgeView({
                   aria-label="Edge label"
                   onChange={(event) => setDraft(event.target.value)}
                   onBlur={commitLabel}
-                  // onKeyDown={onInputKeyDown}
-                  // onPointerDown={stopCanvasGesture}
-                  // onMouseDown={stopCanvasGesture}
-                  // onClick={stopCanvasGesture}
-                  // onDoubleClick={stopCanvasGesture}
+                  onKeyDown={onInputKeyDown}
+                  onPointerDown={stopCanvasGesture}
+                  onMouseDown={stopCanvasGesture}
+                  onClick={stopCanvasGesture}
+                  onDoubleClick={stopCanvasGesture}
                 />
               </div>
             ) : (
-              <span className="max-w-48 truncate bg-base px-1 text-center text-sm font-medium leading-5 text-copy-primary">
+              <span className="inline-block max-w-48 truncate bg-base px-1 text-center text-sm font-medium leading-5 text-copy-primary">
                 {label}
               </span>
             )}

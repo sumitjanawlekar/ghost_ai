@@ -1,6 +1,12 @@
 "use client";
 
 import type { DragEvent } from "react";
+import {
+  useCanRedo,
+  useCanUndo,
+  useRedo,
+  useUndo,
+} from "@liveblocks/react/suspense";
 import { useLiveblocksFlow } from "@liveblocks/react-flow";
 import {
   Background,
@@ -20,9 +26,11 @@ import "@xyflow/react/dist/style.css";
 import "@liveblocks/react-ui/styles.css";
 import "@liveblocks/react-flow/styles.css";
 
+import { CanvasControls } from "@/components/canvas/canvas-controls";
 import { CanvasEdgeView } from "@/components/canvas/canvas-edge";
 import { CanvasNodeView } from "@/components/canvas/canvas-node";
 import { ShapePanel } from "@/components/canvas/shape-panel";
+import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import {
   createNodeHandles,
   DEFAULT_EDGE_COLOR,
@@ -101,7 +109,14 @@ function FlowCanvasInner() {
       edges: { initial: [] },
     });
 
-  const { screenToFlowPosition } = useReactFlow();
+  const reactFlow = useReactFlow<CanvasNode, CanvasEdge>();
+  const { screenToFlowPosition } = reactFlow;
+  const undo = useUndo();
+  const redo = useRedo();
+  const canUndo = useCanUndo();
+  const canRedo = useCanRedo();
+
+  useKeyboardShortcuts({ reactFlow, undo, redo });
 
   function onDragOver(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
@@ -182,6 +197,13 @@ function FlowCanvasInner() {
           nodeColor="var(--bg-subtle)"
         />
       </ReactFlow>
+      <CanvasControls
+        reactFlow={reactFlow}
+        undo={undo}
+        redo={redo}
+        canUndo={canUndo}
+        canRedo={canRedo}
+      />
       <ShapePanel />
     </div>
   );

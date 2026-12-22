@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Node edges complete
+- Canvas ergonomics complete
 
 ## Current Goal
 
-- Feature `16-node-edges` is complete; nodes expose hover-revealed connection handles, and edges use a custom smooth-step renderer with arrowheads, wider hit targets, and inline collaborative labels.
+- Feature `17-canvas-ergonomics` is complete; the canvas has a bottom-left zoom and undo/redo control bar, with matching keyboard shortcuts that skip editable fields.
 
 ## Completed
 
@@ -128,6 +128,13 @@ Update this file whenever the current phase, active feature, or implementation s
   - Double-click opens inline label editing via `EdgeLabelRenderer` at the smooth-step midpoint; input grows with text; Enter/blur save, Escape cancel; `nodrag nopan` prevents canvas drag
   - `flow-canvas.tsx` — registers `edgeTypes.canvasEdge`, `defaultEdgeOptions` (type, stroke, arrow marker, empty label data), and smooth-step connection line
   - `types/canvas.ts` — `CanvasEdgeData` with `label` string
+- Feature: `17-canvas-ergonomics`
+  - `components/canvas/canvas-controls.tsx` — pill-shaped bottom-left control bar above the shape panel, with zoom out / fit view / zoom in, a divider, and undo / redo
+  - Zoom actions call the React Flow instance (`zoomIn`, `zoomOut`, `fitView`) with a short 200ms animation
+  - Undo and redo use Liveblocks `useUndo` / `useRedo`; buttons disable via `useCanUndo` / `useCanRedo` and stay visually dimmed
+  - `hooks/useKeyboardShortcuts.ts` — window shortcuts for `+`/`=` zoom in, `-` zoom out, `Cmd/Ctrl+Z` undo, `Cmd/Ctrl+Shift+Z` and `Cmd/Ctrl+Y` redo
+  - Shortcut handling ignores inputs, textareas, and content-editable fields
+  - `flow-canvas.tsx` wires the React Flow instance, Liveblocks history, control bar, and keyboard hook
 
 ## In Progress
 
@@ -158,10 +165,8 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Session Notes
 
-- Spec: `context/feature-specs/16-node-edges.md`
+- Spec: `context/feature-specs/17-canvas-ergonomics.md`
 - Verified: `npm run build` passes
-- Scope kept to handles, custom edges, and inline edge labels — node shape rendering and color toolbar unchanged
-- Edge labels live in collaborative edge `data.label` and update via `updateEdgeData`
-- Follow-up: connection handles raised above resize controls (larger hit target, visible when selected) so starting an edge is not blocked by resize
-- Fix: new nodes set explicit `handles` bounds from width/height (and keep them synced on resize) so edges start from the clicked handle without waiting for DOM remeasure
+- Scope kept to the control bar and keyboard shortcuts — shape panel, node/edge rendering, and collaborative state setup unchanged
+- Browser click-through blocked by Clerk sign-in in the automation session
 

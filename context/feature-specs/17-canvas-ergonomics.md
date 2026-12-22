@@ -30,8 +30,8 @@ Add a floating control bar for zoom and undo/redo, then wire the same actions to
    - ignore shortcuts while typing in inputs, textareas, or editable text fields
 
 5. Support these shortcuts:
-   - `+` or `=` to zoom in
-   - `-` to zoom out
+   - `Cmd/Ctrl + +` or `Cmd/Ctrl + =` to zoom in (preventing default browser zoom)
+   - `Cmd/Ctrl + -` to zoom out (preventing default browser zoom)
    - `Cmd/Ctrl + Z` to undo
    - `Cmd/Ctrl + Shift + Z` to redo
    - `Cmd/Ctrl + Y` to redo

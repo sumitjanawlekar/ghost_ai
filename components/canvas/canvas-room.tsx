@@ -13,6 +13,8 @@ import { FlowCanvas } from "@/components/canvas/flow-canvas";
 
 interface CanvasRoomProps {
   roomId: string;
+  templatesOpen?: boolean;
+  onTemplatesOpenChange?: (open: boolean) => void;
 }
 
 function CanvasLoading() {
@@ -38,7 +40,13 @@ function CanvasError() {
   );
 }
 
-function CanvasRoomContent() {
+function CanvasRoomContent({
+  templatesOpen = false,
+  onTemplatesOpenChange,
+}: {
+  templatesOpen?: boolean;
+  onTemplatesOpenChange?: (open: boolean) => void;
+}) {
   const [hasConnectionError, setHasConnectionError] = useState(false);
 
   useErrorListener((error) => {
@@ -54,20 +62,30 @@ function CanvasRoomContent() {
   return (
     <ErrorBoundary fallback={<CanvasError />}>
       <ClientSideSuspense fallback={<CanvasLoading />}>
-        <FlowCanvas />
+        <FlowCanvas
+          templatesOpen={templatesOpen}
+          onTemplatesOpenChange={onTemplatesOpenChange}
+        />
       </ClientSideSuspense>
     </ErrorBoundary>
   );
 }
 
-export function CanvasRoom({ roomId }: CanvasRoomProps) {
+export function CanvasRoom({
+  roomId,
+  templatesOpen,
+  onTemplatesOpenChange,
+}: CanvasRoomProps) {
   return (
     <LiveblocksProvider authEndpoint="/api/liveblocks-auth">
       <RoomProvider
         id={roomId}
         initialPresence={{ cursor: null, isThinking: false }}
       >
-        <CanvasRoomContent />
+        <CanvasRoomContent
+          templatesOpen={templatesOpen}
+          onTemplatesOpenChange={onTemplatesOpenChange}
+        />
       </RoomProvider>
     </LiveblocksProvider>
   );

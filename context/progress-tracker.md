@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Canvas ergonomics complete
+- Starter templates complete
 
 ## Current Goal
 
-- Feature `17-canvas-ergonomics` is complete; the canvas has a bottom-left zoom and undo/redo control bar, with matching keyboard shortcuts that skip editable fields.
+- Feature `18-starter-template` is complete; the editor has a static starter template library, a preview modal, and import into the collaborative canvas.
 
 ## Completed
 
@@ -135,6 +135,11 @@ Update this file whenever the current phase, active feature, or implementation s
   - `hooks/useKeyboardShortcuts.ts` — window shortcuts for `+`/`=` zoom in, `-` zoom out, `Cmd/Ctrl+Z` undo, `Cmd/Ctrl+Shift+Z` and `Cmd/Ctrl+Y` redo
   - Shortcut handling ignores inputs, textareas, and content-editable fields
   - `flow-canvas.tsx` wires the React Flow instance, Liveblocks history, control bar, and keyboard hook
+- Feature: `18-starter-template`
+  - `components/editor/starter-templates.ts` — `CanvasTemplate`, `CANVAS_TEMPLATES` (microservices, CI/CD pipeline, event-driven system), and helpers that build canvas nodes/edges from the shared schema and `NODE_COLORS`
+  - `components/editor/starter-templates-modal.tsx` — dialog with a scrollable card grid, lightweight SVG previews fitted to node bounds, names, descriptions, and Import actions
+  - Workspace navbar **Templates** button sits before Share and AI; modal stays closed by default and closes after import
+  - Import clones the selected template, clears the current room graph through Liveblocks `onDelete`, then writes the template nodes and edges through `onNodesChange` / `onEdgesChange`
 
 ## In Progress
 
@@ -162,11 +167,12 @@ Update this file whenever the current phase, active feature, or implementation s
 - Collaborator invite/remove are owner-only at the API layer; listing requires project membership
 - Collaborator profile enrichment uses Clerk Backend API by email; missing Clerk users show email only
 - Liveblocks auth uses access tokens (`prepareSession`); room access is granted only after DB membership check; rooms are created on demand with private `defaultAccesses`
+- Starter templates stay in the static `CANVAS_TEMPLATES` list; import replaces the active room graph rather than persisting template records
 
 ## Session Notes
 
-- Spec: `context/feature-specs/17-canvas-ergonomics.md`
+- Spec: `context/feature-specs/18-starter-template.md`
 - Verified: `npm run build` passes
-- Scope kept to the control bar and keyboard shortcuts — shape panel, node/edge rendering, and collaborative state setup unchanged
+- Scope kept to the static template library, preview modal, and Liveblocks import — node shapes, color toolbar, edge routing, and shape-panel drag-and-drop unchanged
+- Starter templates modal now sizes to the current card grid and only scrolls when more templates overflow; Import buttons include a download icon
 - Browser click-through blocked by Clerk sign-in in the automation session
-

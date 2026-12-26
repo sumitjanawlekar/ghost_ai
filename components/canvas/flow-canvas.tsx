@@ -30,6 +30,11 @@ import { CanvasControls } from "@/components/canvas/canvas-controls";
 import { CanvasEdgeView } from "@/components/canvas/canvas-edge";
 import { CanvasNodeView } from "@/components/canvas/canvas-node";
 import { ShapePanel } from "@/components/canvas/shape-panel";
+import {
+  cloneCanvasTemplate,
+  type CanvasTemplate,
+} from "@/components/editor/starter-templates";
+import { StarterTemplatesModal } from "@/components/editor/starter-templates-modal";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import {
   createNodeHandles,
@@ -101,7 +106,15 @@ function parseShapeDragPayload(raw: string): ShapeDragPayload | null {
   }
 }
 
-function FlowCanvasInner() {
+interface FlowCanvasInnerProps {
+  templatesOpen?: boolean;
+  onTemplatesOpenChange?: (open: boolean) => void;
+}
+
+function FlowCanvasInner({
+  templatesOpen = false,
+  onTemplatesOpenChange,
+}: FlowCanvasInnerProps) {
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, onDelete } =
     useLiveblocksFlow<CanvasNode, CanvasEdge>({
       suspense: true,
@@ -161,6 +174,21 @@ function FlowCanvasInner() {
     onNodesChange([{ type: "add", item: newNode }]);
   }
 
+  function handleImportTemplate(template: CanvasTemplate) {
+    const snapshot = cloneCanvasTemplate(template);
+
+    if (nodes.length > 0 || edges.length > 0) {
+      onDelete({ nodes, edges });
+    }
+
+    onNodesChange(
+      snapshot.nodes.map((item) => ({ type: "add" as const, item })),
+    );
+    onEdgesChange(
+      snapshot.edges.map((item) => ({ type: "add" as const, item })),
+    );
+  }
+
   return (
     <div
       className="relative h-full w-full"
@@ -205,14 +233,32 @@ function FlowCanvasInner() {
         canRedo={canRedo}
       />
       <ShapePanel />
+      {onTemplatesOpenChange ? (
+        <StarterTemplatesModal
+          open={templatesOpen}
+          onOpenChange={onTemplatesOpenChange}
+          onImport={handleImportTemplate}
+        />
+      ) : null}
     </div>
   );
 }
 
-export function FlowCanvas() {
+interface FlowCanvasProps {
+  templatesOpen?: boolean;
+  onTemplatesOpenChange?: (open: boolean) => void;
+}
+
+export function FlowCanvas({
+  templatesOpen,
+  onTemplatesOpenChange,
+}: FlowCanvasProps) {
   return (
     <ReactFlowProvider>
-      <FlowCanvasInner />
+      <FlowCanvasInner
+        templatesOpen={templatesOpen}
+        onTemplatesOpenChange={onTemplatesOpenChange}
+      />
     </ReactFlowProvider>
   );
 }

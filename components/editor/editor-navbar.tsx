@@ -2,6 +2,7 @@
 
 import { UserButton } from "@clerk/nextjs";
 import {
+  LayoutTemplate,
   PanelLeftClose,
   PanelLeftOpen,
   PanelRightClose,
@@ -19,6 +20,7 @@ interface EditorNavbarProps {
   isAiSidebarOpen?: boolean;
   onToggleAiSidebar?: () => void;
   onShare?: () => void;
+  onOpenTemplates?: () => void;
   className?: string;
 }
 
@@ -29,6 +31,7 @@ export function EditorNavbar({
   isAiSidebarOpen = false,
   onToggleAiSidebar,
   onShare,
+  onOpenTemplates,
   className,
 }: EditorNavbarProps) {
   return (
@@ -64,6 +67,18 @@ export function EditorNavbar({
       </div>
 
       <div className="flex flex-1 items-center justify-end gap-1">
+        {onOpenTemplates ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onOpenTemplates}
+            aria-label="Open starter templates"
+          >
+            <LayoutTemplate className="h-4 w-4" data-icon="inline-start" />
+            Templates
+          </Button>
+        ) : null}
         {onShare ? (
           <Button
             type="button"

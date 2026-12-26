@@ -29,6 +29,7 @@ export function EditorShell({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isAiSidebarOpen, setIsAiSidebarOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
+  const [isTemplatesOpen, setIsTemplatesOpen] = useState(false);
   const actions = useProjectActions(activeRoomId ?? null);
   const isWorkspace = Boolean(activeRoomId && projectName);
 
@@ -43,6 +44,9 @@ export function EditorShell({
           isWorkspace ? () => setIsAiSidebarOpen((open) => !open) : undefined
         }
         onShare={isWorkspace ? () => setIsShareOpen(true) : undefined}
+        onOpenTemplates={
+          isWorkspace ? () => setIsTemplatesOpen(true) : undefined
+        }
       />
 
       <div className="relative min-h-0 flex-1">
@@ -59,7 +63,11 @@ export function EditorShell({
 
         <main className="h-full w-full bg-base">
           {isWorkspace && activeRoomId ? (
-            <CanvasRoom roomId={activeRoomId} />
+            <CanvasRoom
+              roomId={activeRoomId}
+              templatesOpen={isTemplatesOpen}
+              onTemplatesOpenChange={setIsTemplatesOpen}
+            />
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center gap-4 px-4 text-center">
               <div className="flex flex-col gap-1">

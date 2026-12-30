@@ -187,3 +187,4 @@ Update this file whenever the current phase, active feature, or implementation s
 - Verified: `npm run build` passes
 - Browser verified: editor home navbar, solo and collaborator avatar states, overflow chip, cursor broadcast and clearing, and the relocated Clerk user menu
 - Canvas node and edge behavior unchanged
+- `LiveCursor` props and shadcn `Avatar` size now use named interfaces (`LiveCursorProps`, `AvatarProps`)

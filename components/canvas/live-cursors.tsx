@@ -19,7 +19,11 @@ function isDarkColor(color: string): boolean {
   return (red * 299 + green * 587 + blue * 114) / 1000 < 128;
 }
 
-function LiveCursor({ connectionId }: { connectionId: number }) {
+interface LiveCursorProps {
+  connectionId: number;
+}
+
+function LiveCursor({ connectionId }: LiveCursorProps) {
   const { cursor, name, color } = useOther(
     connectionId,
     (other) => ({

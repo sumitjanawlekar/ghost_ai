@@ -47,6 +47,7 @@ export function EditorShell({
         onOpenTemplates={
           isWorkspace ? () => setIsTemplatesOpen(true) : undefined
         }
+        showUserButton={!isWorkspace}
       />
 
       <div className="relative min-h-0 flex-1">

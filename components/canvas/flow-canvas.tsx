@@ -1,11 +1,12 @@
 "use client";
 
-import type { DragEvent } from "react";
+import type { DragEvent, MouseEvent } from "react";
 import {
   useCanRedo,
   useCanUndo,
   useRedo,
   useUndo,
+  useUpdateMyPresence,
 } from "@liveblocks/react/suspense";
 import { useLiveblocksFlow } from "@liveblocks/react-flow";
 import {
@@ -29,6 +30,7 @@ import "@liveblocks/react-flow/styles.css";
 import { CanvasControls } from "@/components/canvas/canvas-controls";
 import { CanvasEdgeView } from "@/components/canvas/canvas-edge";
 import { CanvasNodeView } from "@/components/canvas/canvas-node";
+import { LiveCursors } from "@/components/canvas/live-cursors";
 import { ShapePanel } from "@/components/canvas/shape-panel";
 import {
   cloneCanvasTemplate,
@@ -128,8 +130,21 @@ function FlowCanvasInner({
   const redo = useRedo();
   const canUndo = useCanUndo();
   const canRedo = useCanRedo();
+  const updateMyPresence = useUpdateMyPresence();
 
   useKeyboardShortcuts({ reactFlow, undo, redo });
+
+  function onMouseMove(event: MouseEvent<HTMLDivElement>) {
+    const cursor = screenToFlowPosition(
+      { x: event.clientX, y: event.clientY },
+      { snapToGrid: false },
+    );
+    updateMyPresence({ cursor: { x: cursor.x, y: cursor.y } });
+  }
+
+  function onMouseLeave() {
+    updateMyPresence({ cursor: null });
+  }
 
   function onDragOver(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
@@ -202,6 +217,8 @@ function FlowCanvasInner({
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         onDelete={onDelete}
+        onMouseMove={onMouseMove}
+        onMouseLeave={onMouseLeave}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         defaultEdgeOptions={defaultEdgeOptions}
@@ -225,6 +242,7 @@ function FlowCanvasInner({
           nodeColor="var(--bg-subtle)"
         />
       </ReactFlow>
+      <LiveCursors />
       <CanvasControls
         reactFlow={reactFlow}
         undo={undo}

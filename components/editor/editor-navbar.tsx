@@ -21,6 +21,7 @@ interface EditorNavbarProps {
   onToggleAiSidebar?: () => void;
   onShare?: () => void;
   onOpenTemplates?: () => void;
+  showUserButton?: boolean;
   className?: string;
 }
 
@@ -32,6 +33,7 @@ export function EditorNavbar({
   onToggleAiSidebar,
   onShare,
   onOpenTemplates,
+  showUserButton = true,
   className,
 }: EditorNavbarProps) {
   return (
@@ -106,7 +108,7 @@ export function EditorNavbar({
             )}
           </Button>
         ) : null}
-        <UserButton />
+        {showUserButton ? <UserButton /> : null}
       </div>
     </header>
   );

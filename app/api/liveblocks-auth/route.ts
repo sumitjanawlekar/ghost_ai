@@ -91,7 +91,7 @@ export async function POST(request: Request) {
   const session = liveblocks.prepareSession(identity.userId, {
     userInfo: {
       name: resolveDisplayName(user, identity.email),
-      avatar: user.imageUrl ?? "",
+      avatar: user.hasImage ? user.imageUrl : "",
       color: getCursorColor(identity.userId),
     },
   });

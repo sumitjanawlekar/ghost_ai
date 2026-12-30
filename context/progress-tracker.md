@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Starter templates complete
+- Canvas presence complete
 
 ## Current Goal
 
-- Feature `18-starter-template` is complete; the editor has a static starter template library, a preview modal, and import into the collaborative canvas.
+- Feature `19-presence-avatars-cursor` is complete; the editor canvas shows participant avatars and live cursors.
 
 ## Completed
 
@@ -141,6 +141,16 @@ Update this file whenever the current phase, active feature, or implementation s
   - Workspace navbar **Templates** button sits before Share and AI; modal stays closed by default and closes after import
   - Import clones the selected template, clears the current room graph through Liveblocks `onDelete`, then writes the template nodes and edges through `onNodesChange` / `onEdgesChange`
 
+- Feature: `19-presence-avatars-cursor`
+  - `liveblocks.config.ts` — Presence is `cursor` and `thinking` (renamed from `isThinking`)
+  - `components/canvas/presence-avatars.tsx` — top-right canvas group with up to five display-only collaborator avatars, a `+N` overflow chip, and the Clerk `UserButton`
+  - Collaborators exclude the current Clerk user ID; a divider appears only when collaborators are present
+  - Avatars use the shadcn `Avatar` primitive with profile photos or initials and a subtle ring
+  - `POST /api/liveblocks-auth` sends an empty avatar when the Clerk user has no profile photo
+  - `editor-navbar.tsx` — optional `showUserButton`; the workspace hides its navbar `UserButton` because it lives in the canvas group, and the editor home navbar is unchanged
+  - `components/canvas/live-cursors.tsx` — colored pointer and name badge for other participants only
+  - `flow-canvas.tsx` — React Flow `onMouseMove` broadcasts the cursor in flow coordinates and `onMouseLeave` clears it to `null`
+
 ## In Progress
 
 - None yet.
@@ -168,11 +178,13 @@ Update this file whenever the current phase, active feature, or implementation s
 - Collaborator profile enrichment uses Clerk Backend API by email; missing Clerk users show email only
 - Liveblocks auth uses access tokens (`prepareSession`); room access is granted only after DB membership check; rooms are created on demand with private `defaultAccesses`
 - Starter templates stay in the static `CANVAS_TEMPLATES` list; import replaces the active room graph rather than persisting template records
+- The presence avatar group is mounted in `CanvasRoom` outside the canvas suspense boundary so the relocated `UserButton` stays available while loading or on connection errors
+- Collaborator avatars are deduplicated by user ID; live cursors are drawn per connection
 
 ## Session Notes
 
-- Spec: `context/feature-specs/18-starter-template.md`
+- Spec: `context/19-presence-avatars-cursor.md`
 - Verified: `npm run build` passes
-- Scope kept to the static template library, preview modal, and Liveblocks import — node shapes, color toolbar, edge routing, and shape-panel drag-and-drop unchanged
-- Starter templates modal now sizes to the current card grid and only scrolls when more templates overflow; Import buttons include a download icon
-- Browser click-through blocked by Clerk sign-in in the automation session
+- Browser verified: editor home navbar, solo and collaborator avatar states, overflow chip, cursor broadcast and clearing, and the relocated Clerk user menu
+- Canvas node and edge behavior unchanged
+- `LiveCursor` props and shadcn `Avatar` size now use named interfaces (`LiveCursorProps`, `AvatarProps`)

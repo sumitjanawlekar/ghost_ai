@@ -10,6 +10,7 @@ import {
 import { ErrorBoundary } from "react-error-boundary";
 
 import { FlowCanvas } from "@/components/canvas/flow-canvas";
+import { PresenceAvatars } from "@/components/canvas/presence-avatars";
 
 interface CanvasRoomProps {
   roomId: string;
@@ -80,12 +81,15 @@ export function CanvasRoom({
     <LiveblocksProvider authEndpoint="/api/liveblocks-auth">
       <RoomProvider
         id={roomId}
-        initialPresence={{ cursor: null, isThinking: false }}
+        initialPresence={{ cursor: null, thinking: false }}
       >
-        <CanvasRoomContent
-          templatesOpen={templatesOpen}
-          onTemplatesOpenChange={onTemplatesOpenChange}
-        />
+        <div className="relative h-full w-full">
+          <CanvasRoomContent
+            templatesOpen={templatesOpen}
+            onTemplatesOpenChange={onTemplatesOpenChange}
+          />
+          <PresenceAvatars />
+        </div>
       </RoomProvider>
     </LiveblocksProvider>
   );

@@ -89,6 +89,13 @@ Small white circular handles, hidden by default, revealed on node hover. Appear 
 
 React Flow `<Background>` component. Canvas sits on the base background color.
 
+### Presence
+
+- The participant avatar group floats in the top-right corner of the editor canvas view.
+- In the workspace, the Clerk `UserButton` moves from the navbar into this group. The editor home navbar keeps its `UserButton`.
+- Collaborator avatars are display-only, match the `UserButton` size, and fall back to initials when the user has no profile photo.
+- Live cursors are stored in flow coordinates and drawn at a constant screen size in the participant's presence color.
+
 ## Component Library
 
 shadcn/ui on top of Tailwind. No custom design system. Components live in `components/ui/`. Use the `shadcn` CLI to add new components rather than writing them from scratch.

@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Canvas presence complete
+- AI sidebar shell complete
 
 ## Current Goal
 
-- Feature `19-presence-avatars-cursor` is complete; the editor canvas shows participant avatars and live cursors.
+- Feature `20-ai-sidebar-shell` is complete; the workspace AI sidebar has header, Architect/Spec tabs, chat UI, and a demo spec card.
 
 ## Completed
 
@@ -151,6 +151,13 @@ Update this file whenever the current phase, active feature, or implementation s
   - `components/canvas/live-cursors.tsx` — colored pointer and name badge for other participants only
   - `flow-canvas.tsx` — React Flow `onMouseMove` broadcasts the cursor in flow coordinates and `onMouseLeave` clears it to `null`
 
+- Feature: `20-ai-sidebar-shell`
+  - `components/editor/ai-sidebar.tsx` — right-side overlay with `AI Workspace` header, subtitle, bot icon, and close button; parent still owns open/close
+  - Soft pill tabs for **AI Architect** and **Spec**; only the selected tab content is shown and highlighted
+  - Architect tab: scrollable chat, empty state with bot icon, help text, and starter prompt pills, right-aligned user bubbles, left-aligned assistant bubble styles, auto-resizing composer (`40–128px`), Submit button, Enter to send, Shift+Enter for a newline
+  - Spec tab: `Generate Spec` button and a demo spec card with file icon, title, snippet, and disabled Download
+  - Local UI-only chat state; no Liveblocks or backend wiring
+
 ## In Progress
 
 - None yet.
@@ -180,11 +187,11 @@ Update this file whenever the current phase, active feature, or implementation s
 - Starter templates stay in the static `CANVAS_TEMPLATES` list; import replaces the active room graph rather than persisting template records
 - The presence avatar group is mounted in `CanvasRoom` outside the canvas suspense boundary so the relocated `UserButton` stays available while loading or on connection errors
 - Collaborator avatars are deduplicated by user ID; live cursors are drawn per connection
+- AI sidebar open/close stays in `EditorShell`; the sidebar itself is UI-only until chat and spec generation are wired
 
 ## Session Notes
 
-- Spec: `context/19-presence-avatars-cursor.md`
+- Spec: `context/feature-specs/20-ai-sidebar-shell.md`
 - Verified: `npm run build` passes
-- Browser verified: editor home navbar, solo and collaborator avatar states, overflow chip, cursor broadcast and clearing, and the relocated Clerk user menu
-- Canvas node and edge behavior unchanged
-- `LiveCursor` props and shadcn `Avatar` size now use named interfaces (`LiveCursorProps`, `AvatarProps`)
+- Browser verified: AI sidebar header, pill tabs, empty chat starters, composer resize, Enter submit, right-aligned user message, Spec demo card, and close from the sidebar header
+- Canvas, navbar, and editor home unchanged; no Liveblocks or backend logic added

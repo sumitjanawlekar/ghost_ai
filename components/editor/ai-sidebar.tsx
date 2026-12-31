@@ -53,7 +53,7 @@ function ChatBubble({ message }: { message: ChatMessage }) {
     <div className={cn("flex", isUser ? "justify-end" : "justify-start")}>
       <div
         className={cn(
-          "max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-relaxed",
+          "max-w-[85%] min-w-0 rounded-2xl px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]",
           isUser
             ? "rounded-br-md bg-accent-dim text-copy-primary"
             : "rounded-bl-md border border-surface-border bg-elevated text-copy-secondary",
@@ -131,7 +131,11 @@ function ArchitectPanel({
   }
 
   function handleComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing
+    ) {
       event.preventDefault();
       onSubmitMessage(draft);
     }

@@ -155,6 +155,7 @@ Update this file whenever the current phase, active feature, or implementation s
   - `components/editor/ai-sidebar.tsx` — right-side overlay with `AI Workspace` header, subtitle, bot icon, and close button; parent still owns open/close
   - Soft pill tabs for **AI Architect** and **Spec**; only the selected tab content is shown and highlighted
   - Architect tab: scrollable chat, empty state with bot icon, help text, and starter prompt pills, right-aligned user bubbles, left-aligned assistant bubble styles, auto-resizing composer (`40–128px`), Submit button, Enter to send, Shift+Enter for a newline
+  - Chat bubbles preserve submitted line breaks and wrap long unbroken tokens; Enter during IME composition does not submit
   - Spec tab: `Generate Spec` button and a demo spec card with file icon, title, snippet, and disabled Download
   - Local UI-only chat state; no Liveblocks or backend wiring
 
@@ -194,4 +195,5 @@ Update this file whenever the current phase, active feature, or implementation s
 - Spec: `context/feature-specs/20-ai-sidebar-shell.md`
 - Verified: `npm run build` passes
 - Browser verified: AI sidebar header, pill tabs, empty chat starters, composer resize, Enter submit, right-aligned user message, Spec demo card, and close from the sidebar header
+- Follow-up: message bubbles wrap long tokens and keep Shift+Enter line breaks; composing Enter is ignored
 - Canvas, navbar, and editor home unchanged; no Liveblocks or backend logic added
